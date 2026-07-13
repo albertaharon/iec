@@ -154,7 +154,7 @@ export default function TariffEditor({ schedule, onChange }: Props) {
       </div>
 
       <p className="text-gray-400 dark:text-slate-500 text-xs mt-3">
-        ברירת מחדל: יקר 05:00–17:00 ראשון–חמישי · שישי ושבת — זול כל היום
+        ברירת מחדל: זול 05:00–17:00 ראשון–חמישי · שאר השעות והימים — יקר
       </p>
     </div>
   )
