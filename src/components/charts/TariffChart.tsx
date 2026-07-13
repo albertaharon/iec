@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend,
@@ -28,19 +29,42 @@ const CustomTooltip = ({ active, payload, label }: {
 }
 
 export default function TariffChart({ stats }: Props) {
+  const [cheapPct, setCheapPct] = useState(80)
+
   const { weeklyByDay, weeklyTotalCheap, weeklyTotalExpensive } = stats
   const total = Math.round((weeklyTotalCheap + weeklyTotalExpensive) * 100) / 100
   const expPct = total > 0 ? Math.round((weeklyTotalExpensive / total) * 100) : 0
-  // Cost-weighted kWh: cheap hours at 80% of expensive rate
-  const weightedKwh = Math.round((0.8 * weeklyTotalCheap + weeklyTotalExpensive) * 100) / 100
+  const cheapFactor = cheapPct / 100
+  const weightedKwh = Math.round((cheapFactor * weeklyTotalCheap + weeklyTotalExpensive) * 100) / 100
   const weightedRatio = total > 0 ? Math.round((weightedKwh / total) * 100) / 100 : 0
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-5">
       <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-        <h2 className="text-gray-900 dark:text-slate-200 font-semibold">
-          צריכה ממוצעת לפי תעריף — שבועי
-        </h2>
+        <div className="flex items-center gap-3 flex-wrap">
+          <h2 className="text-gray-900 dark:text-slate-200 font-semibold">
+            צריכה ממוצעת לפי תעריף — שבועי
+          </h2>
+          {/* Cheap factor control */}
+          <div className="flex items-center gap-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-1.5" dir="ltr">
+            <span className="text-gray-400 dark:text-slate-500 text-xs whitespace-nowrap">עלות שעת זול:</span>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              step={1}
+              value={cheapPct}
+              onChange={e => {
+                const v = Math.min(100, Math.max(0, Number(e.target.value)))
+                setCheapPct(v)
+              }}
+              className="w-12 bg-transparent text-sm font-semibold text-emerald-600 dark:text-emerald-400
+                         focus:outline-none text-center"
+            />
+            <span className="text-gray-400 dark:text-slate-500 text-xs">% מיקר</span>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-4 text-sm">
           <div className="text-center">
             <p className="text-emerald-600 dark:text-emerald-400 font-bold text-lg">
@@ -70,7 +94,7 @@ export default function TariffChart({ stats }: Props) {
               {weightedKwh.toFixed(1)}
             </p>
             <p className="text-gray-400 dark:text-slate-500 text-xs">kWh משוקלל</p>
-            <p className="text-gray-300 dark:text-slate-600 text-xs">(זול×0.8 + יקר)</p>
+            <p className="text-gray-300 dark:text-slate-600 text-xs">(זול×{cheapFactor.toFixed(2)} + יקר)</p>
           </div>
           <div className="text-center">
             <p className="text-purple-600 dark:text-purple-400 font-bold text-lg">
