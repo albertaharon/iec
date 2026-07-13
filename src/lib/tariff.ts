@@ -2,12 +2,12 @@ import type { HourTariff, MeterRecord, TariffSchedule, TariffStats } from '../ty
 
 const WEEKDAYS_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 
-// Standard IEC TOZ (time-of-use): expensive 17:00-21:59 Sun-Thu, all else cheap
+// Default: expensive 05:00-16:59 Sun-Thu, all else cheap
 export function defaultTariff(): TariffSchedule {
   return Array.from({ length: 7 }, (_, day) =>
     Array.from({ length: 24 }, (_, hour): HourTariff => {
-      if (day === 5 || day === 6) return 'cheap'          // Fri, Sat
-      if (hour >= 17 && hour <= 21) return 'expensive'   // peak hours Sun-Thu
+      if (day === 5 || day === 6) return 'cheap'         // Fri, Sat — all cheap
+      if (hour >= 5 && hour <= 16) return 'expensive'   // 05:00-16:59 Sun-Thu
       return 'cheap'
     })
   )
