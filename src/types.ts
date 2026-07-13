@@ -43,6 +43,23 @@ export interface WeekdayProfile {
   avgDaily: number
 }
 
+// Tariff schedule: [dayIndex 0-6][hour 0-23] → 'cheap' | 'expensive'
+export type HourTariff = 'cheap' | 'expensive'
+export type TariffSchedule = HourTariff[][]
+
+export interface TariffDayStats {
+  day: string
+  dayIndex: number
+  cheapAvg: number      // avg kWh per occurrence of this weekday, during cheap hours
+  expensiveAvg: number
+}
+
+export interface TariffStats {
+  weeklyByDay: TariffDayStats[]
+  weeklyTotalCheap: number
+  weeklyTotalExpensive: number
+}
+
 export interface Analytics {
   totalKwh: number
   dateRange: { start: string; end: string }

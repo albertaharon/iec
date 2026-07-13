@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react'
 import type { ParsedData } from '../types'
 import { computeAnalytics } from '../lib/analytics'
+import { defaultTariff, computeTariffStats } from '../lib/tariff'
 import StatCard from './StatCard'
 import DailyChart from './charts/DailyChart'
 import HourlyProfileChart from './charts/HourlyProfileChart'
 import WeekdayChart from './charts/WeekdayChart'
 import HeatmapChart from './charts/HeatmapChart'
 import PeakDaysTable from './PeakDaysTable'
+import TariffEditor from './TariffEditor'
+import TariffChart from './charts/TariffChart'
 
 interface Props {
   data: ParsedData
@@ -30,6 +33,7 @@ export default function Dashboard({ data, isDark, onReset }: Props) {
 
   const [startDate, setStartDate] = useState(minDate)
   const [endDate, setEndDate] = useState(maxDate)
+  const [tariff, setTariff] = useState(defaultTariff)
 
   const filteredRecords = useMemo(() =>
     data.records.filter(r => r.date >= startDate && r.date <= endDate),
@@ -46,6 +50,11 @@ export default function Dashboard({ data, isDark, onReset }: Props) {
     dailySummaries, hourlyProfile, weekdayProfile,
     peakDay, peakHour, quietHour, topPeakDays,
   } = analytics
+
+  const tariffStats = useMemo(
+    () => computeTariffStats(filteredRecords.length > 0 ? filteredRecords : data.records, tariff),
+    [filteredRecords, data.records, tariff]
+  )
 
   const showWeekday = daysOfData >= 7
   const heatmapRecords = filteredRecords.length > 0 ? filteredRecords : data.records
@@ -206,6 +215,10 @@ export default function Dashboard({ data, isDark, onReset }: Props) {
           <HourlyProfileChart profile={hourlyProfile} isDark={isDark} />
           {showWeekday && <WeekdayChart profile={weekdayProfile} />}
         </div>
+
+        {/* Tariff analysis */}
+        <TariffEditor schedule={tariff} onChange={setTariff} />
+        <TariffChart stats={tariffStats} />
 
         {/* Peak days table */}
         <PeakDaysTable days={topPeakDays} />
