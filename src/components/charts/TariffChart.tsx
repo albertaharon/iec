@@ -29,10 +29,11 @@ const CustomTooltip = ({ active, payload, label }: {
 
 export default function TariffChart({ stats }: Props) {
   const { weeklyByDay, weeklyTotalCheap, weeklyTotalExpensive } = stats
-  const total = weeklyTotalCheap + weeklyTotalExpensive
+  const total = Math.round((weeklyTotalCheap + weeklyTotalExpensive) * 100) / 100
   const expPct = total > 0 ? Math.round((weeklyTotalExpensive / total) * 100) : 0
   // Cost-weighted kWh: cheap hours at 80% of expensive rate
   const weightedKwh = Math.round((0.8 * weeklyTotalCheap + weeklyTotalExpensive) * 100) / 100
+  const weightedRatio = total > 0 ? Math.round((weightedKwh / total) * 100) / 100 : 0
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-5">
@@ -40,29 +41,42 @@ export default function TariffChart({ stats }: Props) {
         <h2 className="text-gray-900 dark:text-slate-200 font-semibold">
           צריכה ממוצעת לפי תעריף — שבועי
         </h2>
-        <div className="flex gap-4 text-sm">
+        <div className="flex flex-wrap gap-4 text-sm">
           <div className="text-center">
             <p className="text-emerald-600 dark:text-emerald-400 font-bold text-lg">
               {weeklyTotalCheap.toFixed(1)}
             </p>
-            <p className="text-gray-400 dark:text-slate-500 text-xs">kWh/שבוע זול</p>
+            <p className="text-gray-400 dark:text-slate-500 text-xs">kWh זול</p>
           </div>
           <div className="text-center">
             <p className="text-red-600 dark:text-red-400 font-bold text-lg">
               {weeklyTotalExpensive.toFixed(1)}
             </p>
-            <p className="text-gray-400 dark:text-slate-500 text-xs">kWh/שבוע יקר</p>
+            <p className="text-gray-400 dark:text-slate-500 text-xs">kWh יקר</p>
           </div>
           <div className="text-center">
             <p className="text-gray-700 dark:text-slate-300 font-bold text-lg">{expPct}%</p>
             <p className="text-gray-400 dark:text-slate-500 text-xs">בשעות יקרות</p>
           </div>
-          <div className="text-center border-r border-gray-200 dark:border-slate-700 pr-4">
+          <div className="text-center border-r border-l border-gray-200 dark:border-slate-700 px-4">
+            <p className="text-blue-600 dark:text-blue-400 font-bold text-lg">
+              {total.toFixed(1)}
+            </p>
+            <p className="text-gray-400 dark:text-slate-500 text-xs">סך הכל kWh</p>
+            <p className="text-gray-300 dark:text-slate-600 text-xs">(לא משוקלל)</p>
+          </div>
+          <div className="text-center">
             <p className="text-amber-600 dark:text-amber-400 font-bold text-lg">
               {weightedKwh.toFixed(1)}
             </p>
             <p className="text-gray-400 dark:text-slate-500 text-xs">kWh משוקלל</p>
             <p className="text-gray-300 dark:text-slate-600 text-xs">(זול×0.8 + יקר)</p>
+          </div>
+          <div className="text-center">
+            <p className="text-purple-600 dark:text-purple-400 font-bold text-lg">
+              {weightedRatio.toFixed(2)}
+            </p>
+            <p className="text-gray-400 dark:text-slate-500 text-xs">משוקלל÷סך הכל</p>
           </div>
         </div>
       </div>
