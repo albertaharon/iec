@@ -35,8 +35,9 @@ export default function TariffChart({ stats }: Props) {
   const total = Math.round((weeklyTotalCheap + weeklyTotalExpensive) * 100) / 100
   const expPct = total > 0 ? Math.round((weeklyTotalExpensive / total) * 100) : 0
   const cheapFactor = cheapPct / 100
-  const weightedKwh = Math.round((cheapFactor * weeklyTotalCheap + weeklyTotalExpensive) * 100) / 100
-  const weightedRatio = total > 0 ? Math.round((weightedKwh / total) * 100) / 100 : 0
+  const weightedRaw = cheapFactor * weeklyTotalCheap + weeklyTotalExpensive
+  const weightedKwh = Math.round(weightedRaw * 100) / 100
+  const weightedRatio = total > 0 ? Math.round((weightedRaw / total) * 1000) / 1000 : 0
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-5">
@@ -98,7 +99,7 @@ export default function TariffChart({ stats }: Props) {
           </div>
           <div className="text-center">
             <p className="text-purple-600 dark:text-purple-400 font-bold text-lg">
-              {weightedRatio.toFixed(2)}
+              {weightedRatio.toFixed(3)}
             </p>
             <p className="text-gray-400 dark:text-slate-500 text-xs">משוקלל÷סך הכל</p>
           </div>
